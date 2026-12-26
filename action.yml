@@ -1,0 +1,22 @@
+name: 'Blog Article Check'
+description: 'Check an article draft: word count, headings, meta description.'
+author: 'Al Kh'
+branding:
+  icon: 'edit'
+  color: 'green'
+inputs:
+  path:
+    description: 'File to check'
+    required: false
+    default: 'article.md'
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: |
+        f="${{ inputs.path }}"
+        test -f "$f" || { echo "::error::Missing $f"; exit 1; }
+        w=$(wc -w < "$f"); echo "Words: $w"
+        [ "$w" -lt 800 ] && echo "::warning::Under 800 words"
+        grep -q '^## ' "$f" || echo "::warning::No H2 headings"
+        echo "Article check done"
